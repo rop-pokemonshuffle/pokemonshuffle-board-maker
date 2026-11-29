@@ -666,6 +666,31 @@ function attachQuickDragHandlers(b,index){
   });
 }
 
+function resolveQuickPokemonDisplay(value){
+ const raw=String(value??"");
+ const normalized=raw.trim().normalize("NFKC");
+ const entry=pokemon.find(x=>x[0]===raw || x[1]===raw || x[0]===normalized || x[1]===normalized);
+ const key=entry?entry[0]:normalized;
+ const name=entry?entry[1]:normalized;
+ return {key,name,src:pokemonImages[key]||pokemonImages[raw]||pokemonImages[normalized]||""};
+}
+function setQuickPokemonIcon(button,value){
+ const display=resolveQuickPokemonDisplay(value);
+ const wrap=document.createElement("span");
+ wrap.className="icon";
+ if(display.src){
+   const img=document.createElement("img");
+   img.alt=display.name;
+   img.draggable=false;
+   img.src=display.src;
+   wrap.appendChild(img);
+ }else{
+   wrap.textContent=String(value??"");
+ }
+ button.replaceChildren(wrap);
+ return display.name;
+}
+
 function renderQuickTools(){
  const el=document.getElementById("quickTools");
  el.innerHTML="";
@@ -746,11 +771,7 @@ function renderQuickTools(){
    }
 
    if(icon){
-     const pokemonEntry=pokemon.find(x=>x[0]===icon||x[1]===icon);
-     const pokemonKey=pokemonEntry?pokemonEntry[0]:icon;
-     const name=pokemonEntry?pokemonEntry[1]:icon;
-     const imgSrc=pokemonImages[pokemonKey];
-     b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${icon}</span>`;
+     const name=setQuickPokemonIcon(b,icon);
      b.title=name;
      if(selected===icon) b.classList.add("selected");
      let tapTimer=null;
@@ -824,11 +845,7 @@ function renderObstacleQuickTools(){
  const sharedBlackSlot=quickObstacle || quickPokemon[4] || "";
  if(sharedBlackSlot){
    if(pokemon.some(x=>x[0]===sharedBlackSlot)){
-     const pokemonEntry=pokemon.find(x=>x[0]===sharedBlackSlot||x[1]===sharedBlackSlot);
-     const pokemonKey=pokemonEntry?pokemonEntry[0]:sharedBlackSlot;
-     const name=pokemonEntry?pokemonEntry[1]:sharedBlackSlot;
-     const imgSrc=pokemonImages[pokemonKey];
-     b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${sharedBlackSlot}</span>`;
+     const name=setQuickPokemonIcon(b,sharedBlackSlot);
      b.title=name;
      if(selected===sharedBlackSlot) b.classList.add("selected");
    }else{
@@ -864,11 +881,7 @@ function renderObstacleQuickTools(){
    });
  }else if(quickPokemon[4]){
    const icon=quickPokemon[4];
-   const pokemonEntry=pokemon.find(x=>x[0]===icon||x[1]===icon);
-   const pokemonKey=pokemonEntry?pokemonEntry[0]:icon;
-   const name=pokemonEntry?pokemonEntry[1]:icon;
-   const imgSrc=pokemonImages[pokemonKey];
-   b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${icon}</span>`;
+   const name=setQuickPokemonIcon(b,icon);
    b.title=name;
    if(selected===icon) b.classList.add("selected");
    let tapTimer=null,lastTap=0;
