@@ -746,8 +746,10 @@ function renderQuickTools(){
    }
 
    if(icon){
-     const name=(pokemon.find(x=>x[0]===icon)||[icon,""])[1];
-     const imgSrc=pokemonImages[icon];
+     const pokemonEntry=pokemon.find(x=>x[0]===icon||x[1]===icon);
+     const pokemonKey=pokemonEntry?pokemonEntry[0]:icon;
+     const name=pokemonEntry?pokemonEntry[1]:icon;
+     const imgSrc=pokemonImages[pokemonKey];
      b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${icon}</span>`;
      b.title=name;
      if(selected===icon) b.classList.add("selected");
@@ -822,8 +824,10 @@ function renderObstacleQuickTools(){
  const sharedBlackSlot=quickObstacle || quickPokemon[4] || "";
  if(sharedBlackSlot){
    if(pokemon.some(x=>x[0]===sharedBlackSlot)){
-     const name=(pokemon.find(x=>x[0]===sharedBlackSlot)||[sharedBlackSlot,""])[1];
-     const imgSrc=pokemonImages[sharedBlackSlot];
+     const pokemonEntry=pokemon.find(x=>x[0]===sharedBlackSlot||x[1]===sharedBlackSlot);
+     const pokemonKey=pokemonEntry?pokemonEntry[0]:sharedBlackSlot;
+     const name=pokemonEntry?pokemonEntry[1]:sharedBlackSlot;
+     const imgSrc=pokemonImages[pokemonKey];
      b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${sharedBlackSlot}</span>`;
      b.title=name;
      if(selected===sharedBlackSlot) b.classList.add("selected");
@@ -860,8 +864,10 @@ function renderObstacleQuickTools(){
    });
  }else if(quickPokemon[4]){
    const icon=quickPokemon[4];
-   const name=(pokemon.find(x=>x[0]===icon)||[icon,""])[1];
-   const imgSrc=pokemonImages[icon];
+   const pokemonEntry=pokemon.find(x=>x[0]===icon||x[1]===icon);
+   const pokemonKey=pokemonEntry?pokemonEntry[0]:icon;
+   const name=pokemonEntry?pokemonEntry[1]:icon;
+   const imgSrc=pokemonImages[pokemonKey];
    b.innerHTML=imgSrc ? `<span class="icon"><img src="${imgSrc}" alt="${name}"></span>` : `<span class="icon">${icon}</span>`;
    b.title=name;
    if(selected===icon) b.classList.add("selected");
