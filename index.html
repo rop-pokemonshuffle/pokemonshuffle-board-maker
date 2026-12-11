@@ -47,7 +47,7 @@ main{max-width:620px;margin:auto;padding:14px}
 #pokemonTools .tool.set-fifth{outline:3px solid #333;outline-offset:-2px;background:#f3f3f3}
 #pokemonTools .tool.set-bonus{outline:3px solid #ff7f8a;outline-offset:-2px;background:#fff0f2}
 .tool .icon{font-size:24px;display:block;line-height:25px}
-.board-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 8px}.board-slot-btn{width:100%;min-width:0;padding:10px 4px;font-size:13px;line-height:1.25}.board-slot-btn.is-saved{background:#e8f2ff;border:1px solid #8eb8e8;color:#174b80}.board-slot-hint{font-size:10px;color:#777;text-align:center;margin:-3px 0 8px}.random-board-wrap{margin-bottom:10px}.random-board-btn{width:100%;margin:0}.actions{display:grid;grid-template-columns:.72fr 1fr;gap:8px;align-items:center;margin-top:12px;margin-bottom:3px}.save-action-wrap{display:contents}.save-note{grid-column:1 / -1;grid-row:1;font-size:10px;color:#777;line-height:1.3;text-align:center;margin:0}.actions > .action{grid-row:2}.actions > .action:first-child{grid-column:1}.save-action-wrap > .action{grid-row:2;grid-column:2}
+.board-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 8px}.board-slot-item{min-width:0}.board-slot-btn{width:100%;min-width:0;padding:10px 4px;font-size:13px;line-height:1.25;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.board-slot-btn.is-saved{background:#e8f2ff;border:1px solid #8eb8e8;color:#174b80}.board-slot-controls{display:flex;justify-content:center;gap:5px;margin-top:5px}.board-slot-small{flex:1;min-width:0;padding:5px 2px;border:1px solid #ccd2d7;border-radius:6px;background:#f5f6f7;color:#444;font-size:11px;line-height:1.2}.board-slot-small.save{background:#edf5ff;border-color:#a9c9ee;color:#174b80}.board-slot-small.delete{flex:1;background:#fff1f1;border-color:#e7b7b7;color:#a33131}.board-slot-small:disabled{opacity:.4}.board-slot-status{display:block;min-height:12px;margin-top:2px;font-size:10px;line-height:1.2;text-align:center;color:#666}.board-slot-hint{font-size:10px;color:#777;text-align:center;margin:-3px 0 8px}.random-board-wrap{margin-bottom:10px}.random-board-btn{width:100%;margin:0}.actions{display:grid;grid-template-columns:.72fr 1fr;gap:8px;align-items:center;margin-top:12px;margin-bottom:3px}.save-action-wrap{display:contents}.save-note{grid-column:1 / -1;grid-row:1;font-size:10px;color:#777;line-height:1.3;text-align:center;margin:0}.actions > .action{grid-row:2}.actions > .action:first-child{grid-column:1}.save-action-wrap > .action{grid-row:2;grid-column:2}
 .action{border:0;border-radius:8px;padding:11px;font-weight:700;background:#e7ebef}
 .action.primary{background:#2578e6;color:#fff}
 .note{font-size:11px;color:#777;margin-top:10px;line-height:1.5}
@@ -140,11 +140,11 @@ main{max-width:620px;margin:auto;padding:14px}
 </div>
 
 <div class="board-slots" aria-label="盤面の保存と復元">
-<button id="boardSlotBtn1" class="action board-slot-btn" type="button" onclick="useBoardSlot(1)">盤面1</button>
-<button id="boardSlotBtn2" class="action board-slot-btn" type="button" onclick="useBoardSlot(2)">盤面2</button>
-<button id="boardSlotBtn3" class="action board-slot-btn" type="button" onclick="useBoardSlot(3)">盤面3</button>
+  <div class="board-slot-item"><button id="boardSlotBtn1" class="action board-slot-btn" type="button">盤面1</button><div class="board-slot-controls"><button id="boardSlotDelete1" class="board-slot-small delete" type="button">削除</button></div><span id="boardSlotStatus1" class="board-slot-status" aria-live="polite"></span></div>
+  <div class="board-slot-item"><button id="boardSlotBtn2" class="action board-slot-btn" type="button">盤面2</button><div class="board-slot-controls"><button id="boardSlotDelete2" class="board-slot-small delete" type="button">削除</button></div><span id="boardSlotStatus2" class="board-slot-status" aria-live="polite"></span></div>
+  <div class="board-slot-item"><button id="boardSlotBtn3" class="action board-slot-btn" type="button">盤面3</button><div class="board-slot-controls"><button id="boardSlotDelete3" class="board-slot-small delete" type="button">削除</button></div><span id="boardSlotStatus3" class="board-slot-status" aria-live="polite"></span></div>
 </div>
-<div class="board-slot-hint">未保存のボタンで保存／保存済みのボタンで復元</div>
+<div class="board-slot-hint">上のボタンで盤面を呼び出し／未保存なら新規保存。保存済みの盤面を入れ替える場合は、下の「削除」で消去してから上のボタンで新たに保存</div>
 <div class="random-board-wrap">
 <button id="randomBoardBtn" class="action primary random-board-btn" type="button" onclick="randomizeBoard()">ランダム配置(第5まで対象)</button>
 </div>
@@ -1941,7 +1941,17 @@ function updateBoardSlotButtons(){
     button.classList.toggle("is-saved",saved);
     button.textContent=saved?`盤面${slot}（保存済み）`:`盤面${slot}`;
     button.setAttribute("aria-label",saved?`盤面${slot}を復元`:`盤面${slot}に現在の盤面を保存`);
+    const deleteButton=document.getElementById("boardSlotDelete"+slot);
+    if(deleteButton) deleteButton.disabled=false;
   }
+}
+function writeBoardSlot(slot){
+  localStorage.setItem(BOARD_SLOT_STORAGE_PREFIX+slot,JSON.stringify({
+    board:board.slice(),
+    barriers:barriers.map(Boolean),
+    blackClouds:blackClouds.map(Boolean)
+  }));
+  updateBoardSlotButtons();
 }
 function useBoardSlot(slot){
   if(!Number.isInteger(slot) || slot<1 || slot>3) return;
@@ -1955,17 +1965,45 @@ function useBoardSlot(slot){
       draw();
       return;
     }
-    localStorage.setItem(BOARD_SLOT_STORAGE_PREFIX+slot,JSON.stringify({
-      board:board.slice(),
-      barriers:barriers.map(Boolean),
-      blackClouds:blackClouds.map(Boolean)
-    }));
-    updateBoardSlotButtons();
+    writeBoardSlot(slot);
     alert(`盤面${slot}に保存しました。`);
   }catch(e){
     alert("盤面の保存・復元に失敗しました。ブラウザの保存容量や設定をご確認ください。");
   }
 }
+function saveBoardSlotFromButton(slot){
+  if(!Number.isInteger(slot) || slot<1 || slot>3) return;
+  const exists=!!readBoardSlot(slot);
+  if(exists && !confirm(`盤面${slot}の保存内容を現在の盤面で上書きしますか？`)) return;
+  try{
+    writeBoardSlot(slot);
+    alert(exists?`盤面${slot}を上書き保存しました。`:`盤面${slot}に保存しました。`);
+  }catch(e){
+    alert("盤面の保存に失敗しました。ブラウザの保存容量や設定をご確認ください。");
+  }
+}
+function deleteBoardSlot(slot){
+  if(!Number.isInteger(slot) || slot<1 || slot>3) return;
+  const status=document.getElementById("boardSlotStatus"+slot);
+  try{
+    const key=BOARD_SLOT_STORAGE_PREFIX+slot;
+    const existed=localStorage.getItem(key)!==null;
+    localStorage.removeItem(key);
+    updateBoardSlotButtons();
+    if(status) status.textContent=existed?`盤面${slot}を削除しました`:`盤面${slot}に保存データはありません`;
+  }catch(e){
+    if(status) status.textContent="削除できませんでした。ブラウザの保存設定をご確認ください";
+  }
+}
+function bindBoardSlotButtons(){
+  for(let slot=1;slot<=3;slot++){
+    const mainButton=document.getElementById("boardSlotBtn"+slot);
+    const deleteButton=document.getElementById("boardSlotDelete"+slot);
+    if(mainButton) mainButton.addEventListener("click",()=>useBoardSlot(slot));
+    if(deleteButton) deleteButton.addEventListener("click",()=>deleteBoardSlot(slot));
+  }
+}
+
 
 function saveBoard(){
   try{
@@ -2020,6 +2058,7 @@ renderQuickTools();
 renderObstacleQuickTools();
 restoreSavedBoard();
 updateBoardSlotButtons();
+bindBoardSlotButtons();
 draw();
 </script>
 </body>
